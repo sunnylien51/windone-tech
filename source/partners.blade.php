@@ -11,7 +11,6 @@ description: 合作夥伴
     @php
         $partnersPage = $page->asArray($page->partnersPage ?? []);
         $banner = $page->asArray($partnersPage['banner'] ?? []);
-        $partnerCta = $page->asArray($partnersPage['cta'] ?? []);
         $partnerLogos = $page->asArray($page->partnerLogos ?? []);
     @endphp
 
@@ -21,11 +20,8 @@ description: 合作夥伴
         'subtitle' => $banner['subtitle'] ?? null,
     ])
 
-    <div class="layout-grid flex-col pt-14 md:pt-16 lg:pt-20 pb-20 md:pb-24 lg:pb-28 gap-14 md:gap-16 lg:gap-20">
-        {{-- ----------------------------------------------------------------------
-             ★ SECTION · Partners intro - 合作夥伴引言
-             ---------------------------------------------------------------------- --}}
-        @if (count($partnerLogos) > 0)
+    @if (count($partnerLogos) > 0)
+        <div class="layout-grid flex-col pt-14 md:pt-16 lg:pt-20 pb-20 md:pb-24 lg:pb-28">
             {{-- ----------------------------------------------------------------------
                  ★ SECTION · Partners logos - 合作夥伴 logo
                  ---------------------------------------------------------------------- --}}
@@ -79,27 +75,6 @@ description: 合作夥伴
                     @endforeach
                 </ul>
             </section>
-        @endif
-
-        {{-- ----------------------------------------------------------------------
-             ★ SECTION · Partners CTA - 洽詢合作
-             ---------------------------------------------------------------------- --}}
-        <section
-            class="w-full flex flex-col md:flex-row md:items-center md:justify-between gap-8 md:gap-12"
-            aria-label="洽詢合作"
-            data-aos="fade-up"
-        >
-            <div class="w-full md:max-w-xl flex flex-col items-start gap-3">
-                <span class="accent-bar" aria-hidden="true"></span>
-                <h2 class="w-full text-ch3 text-gray5">{{ $partnerCta['title'] ?? '歡迎洽詢合作' }}</h2>
-                <p class="w-full text-cb2 text-gray3">{{ $partnerCta['body'] ?? '' }}</p>
-            </div>
-            <a href="/contact/" class="btn-dark shrink-0">
-                <span class="btn-dark-icon" aria-hidden="true">
-                    <i data-lucide="arrow-right"></i>
-                </span>
-                <span class="text-cb2 text-white">{{ $partnerCta['button'] ?? '聯絡我們' }}</span>
-            </a>
-        </section>
-    </div>
+        </div>
+    @endif
 @endsection
