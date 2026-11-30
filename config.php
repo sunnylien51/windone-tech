@@ -45,8 +45,8 @@ return [
     'contactInfo' => [
         'tel' => '03-3235998',
         'telHref' => '033235998',
-        'fax' => '03-3753801',
-        'email' => 'sylvia@windone-tech.com',
+        'fax' => '03-3235997',
+        'email' => 'service@windone-tech.com',
         'address' => '桃園市蘆竹區大新路257號3樓',
     ],
 
@@ -188,6 +188,7 @@ return [
         ],
         // 產品列表＋內頁（圖暫用既有 product*.webp；有專圖再換路徑）
         // body：列表／首頁／內頁共用簡介（列表 line-clamp-2）；specs：內頁規格重點
+        // image：列表／首頁封面；images：內頁多圖（有填才顯示 product-pager；否則退回 image）
         // showOnHome：是否上架首頁（homeProductsLimit 上限）
         'groups' => [
             [
@@ -200,6 +201,11 @@ return [
                         'title' => '奈米鍍膜切膜刀',
                         'body' => '結合超硬基底與先進的奈米複合鍍膜技術，大幅降低切削阻力與摩擦係數，有效解決生產過程中常見的毛邊、殘膠與刀刃磨損問題，為產線帶來極致的耐用度與高精度切削表現。',
                         'image' => '/images/product1.webp',
+                        'images' => [
+                            '/images/product1.webp',
+                            '/images/product2.webp',
+                            '/images/product3.webp',
+                        ],
                         'specs' => [
                             ['label' => '適用場景', 'value' => 'IC 載板切割、乾／濕膜製程、客製備料'],
                             ['label' => '鍍膜類型', 'value' => '奈米複合鍍膜'],

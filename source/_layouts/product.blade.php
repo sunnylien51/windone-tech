@@ -10,8 +10,29 @@
     $categoryTitle = is_array($product) ? ($product['categoryTitle'] ?? '') : '';
     $title = is_array($product) ? ($product['title'] ?? ($page->title ?? '')) : ($page->title ?? '');
     $lead = is_array($product) ? ($product['body'] ?? '') : '';
-    $image = is_array($product) ? ($product['image'] ?? '/images/product1.webp') : '/images/product1.webp';
     $specRows = is_array($product) ? $page->asArray($product['specs'] ?? []) : [];
+
+    // 內頁多圖：優先 images[]；沒有則退回單張 image
+    $galleryImages = [];
+    if (is_array($product)) {
+        foreach ($page->asArray($product['images'] ?? []) as $gallerySrc) {
+            $gallerySrc = trim((string) $gallerySrc);
+            if ($gallerySrc !== '') {
+                $galleryImages[] = $gallerySrc;
+            }
+        }
+        if (count($galleryImages) === 0) {
+            $fallbackImage = trim((string) ($product['image'] ?? ''));
+            if ($fallbackImage !== '') {
+                $galleryImages[] = $fallbackImage;
+            }
+        }
+    }
+    if (count($galleryImages) === 0) {
+        $galleryImages[] = '/images/product1.webp';
+    }
+    $image = $galleryImages[0];
+    $showGalleryPager = count($galleryImages) > 1;
 @endphp
 
 @if (!$product)
@@ -104,25 +125,55 @@
                     </a>
                 </div>
 
-                <div class="product-stage-visual relative w-full">
-                    <div class="product-stage-shadow-tilt" aria-hidden="true">
-                        <div class="product-stage-shadow">
-                            <img src="{{ $image }}" alt="" class="product-stage-shadow-img" decoding="async">
+                <div class="product-stage-visual relative w-full flex flex-col items-start gap-6 md:gap-8">
+                    <div class="relative w-full">
+                        <div class="product-stage-shadow-tilt" aria-hidden="true">
+                            <div class="product-stage-shadow">
+                                <img
+                                    id="product-gallery-shadow"
+                                    src="{{ $image }}"
+                                    alt=""
+                                    class="product-stage-shadow-img"
+                                    decoding="async"
+                                >
+                            </div>
+                        </div>
+                        <div class="product-stage-float relative w-full">
+                            <div class="product-stage-tilt w-full">
+                                <div
+                                    id="product-gallery"
+                                    class="swiper product-gallery w-full"
+                                    data-lenis-prevent
+                                    aria-label="{{ $title }} 產品圖片"
+                                >
+                                    <div class="swiper-wrapper">
+                                        @foreach ($galleryImages as $gallerySrc)
+                                            <div class="swiper-slide flex items-center justify-center">
+                                                <img
+                                                    src="{{ $gallerySrc }}"
+                                                    alt="{{ $title }}{{ $showGalleryPager ? '（' . $loop->iteration . '/' . $loop->count . '）' : '' }}"
+                                                    class="product-stage-img w-full h-auto object-contain"
+                                                    width="420"
+                                                    height="420"
+                                                    @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif
+                                                    decoding="async"
+                                                >
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="product-stage-float relative w-full">
-                        <div class="product-stage-tilt w-full flex items-center justify-center">
-                            <img
-                                src="{{ $image }}"
-                                alt="{{ $title }}"
-                                class="product-stage-img w-full w-full h-auto object-contain"
-                                width="420"
-                                height="420"
-                                fetchpriority="high"
-                                decoding="async"
-                            >
+
+                    @if ($showGalleryPager)
+                        <div class="pager product-pager" role="group" aria-label="產品圖片頁數">
+                            <p class="pager-label tabular-nums" aria-live="polite">
+                                <span id="product-gallery-current">01</span> / <span id="product-gallery-total">{{ str_pad((string) count($galleryImages), 2, '0', STR_PAD_LEFT) }}</span>
+                            </p>
+                            <div id="product-gallery-dots" class="pager-dots" role="tablist" aria-label="選擇產品圖片"></div>
                         </div>
-                    </div>
+                    @endif
                 </div>
             </div>
         </div>

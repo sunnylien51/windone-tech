@@ -229,7 +229,7 @@
                                     class="btn-icon-solid absolute right-5 md:right-6 bottom-0 translate-y-1/2"
                                     aria-hidden="true"
                                 >
-                                    <i data-lucide="plus"></i>
+                                    <i data-lucide="chevron-right"></i>
                                 </span>
                             </div>
                             <div class="product-card-media h-56 md:h-64 lg:h-72">
@@ -305,7 +305,8 @@
 </section>
 @endif
 
-@if (count($dataPanel) > 0)
+{{-- 客人暫拿掉 Precision in Every Cut；改 true 可恢復 --}}
+@if (false && count($dataPanel) > 0)
 {{-- ----------------------------------------------------------------------
      ★ SECTION · Data - 企業數據
      id: #home-data
@@ -380,7 +381,7 @@
          ---------------------------------------------------------------------- --}}
     <div
         id="home-about"
-        class="w-full flex flex-col lg:flex-row items-stretch pt-24 pb-16 md:pt-32 lg:pt-40"
+        class="w-full flex flex-col lg:flex-row items-stretch pt-16 pb-16 md:pt-20 lg:pt-24"
     >
         <div class="w-full lg:w-[718px] shrink-0 px-6 md:px-12 lg:px-24 pt-6 md:pt-8 lg:pt-10 flex flex-col items-start gap-8 md:gap-9">
             <div class="w-full flex flex-col items-start gap-4">

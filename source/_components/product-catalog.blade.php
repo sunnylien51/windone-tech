@@ -144,7 +144,7 @@
                                     class="btn-icon-solid absolute right-5 md:right-6 bottom-0 translate-y-1/2"
                                     aria-hidden="true"
                                 >
-                                    <i data-lucide="plus"></i>
+                                    <i data-lucide="chevron-right"></i>
                                 </span>
                             </div>
                             <div class="product-card-media h-auto md:h-64 lg:h-72">

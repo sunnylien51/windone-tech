@@ -77,9 +77,9 @@
         outline-offset: 2px;
     }
 
-    /* 主選單旁：高度對齊 nav-pill（p-2 + h-10） */
-    #main-nav .btn-dark {
-        height: 3.25rem;
+    /* 主選單 pill 內：高度對齊 home／語系（44px） */
+    #main-nav .nav-pill .btn-dark {
+        height: 44px;
         width: 9rem;
     }
 
@@ -585,8 +585,8 @@
         align-items: center;
         justify-content: center;
         width: 100%;
-        height: 4.5rem; /* 全斷點同桌機 */
-        padding: 0.375rem 0.75rem;
+        height: 5.25rem; /* 全斷點同桌機；略大於原 4.5rem */
+        padding: 0.25rem 0.5rem;
         overflow: hidden;
         border-left: 1px solid theme('colors.gray1');
     }
@@ -1105,9 +1105,25 @@
         }
     }
 
-    /* 產品內頁：舞台（延續首頁漂浮／傾斜語彙，單圖無 Swiper） */
+    /* 產品內頁：舞台（漂浮／傾斜＋多圖 Swiper；頁碼沿用 .pager.product-pager） */
     .product-stage {
         isolation: isolate;
+    }
+
+    .product-gallery {
+        width: 100%;
+        overflow: hidden;
+        cursor: grab;
+        touch-action: pan-y;
+    }
+
+    .product-gallery:active {
+        cursor: grabbing;
+    }
+
+    .product-gallery .swiper-slide {
+        height: auto;
+        user-select: none;
     }
 
     .product-stage-bg {
@@ -1340,10 +1356,14 @@
         }
     }
 
-    /* 產品區：同組件，頁碼＋節點一組靠左 */
+    /* 產品區：同組件，頁碼＋節點一組靠左（首頁）；內頁多圖改靠右 */
     .product-pager {
         width: 100%;
         justify-content: flex-start;
+    }
+
+    #product-stage .product-pager {
+        justify-content: flex-end;
     }
 
     /* 桌機自訂游標：90px 玻璃圓 + 進度環；僅 pointer: fine 顯示
@@ -1621,9 +1641,61 @@
         }
     }
 
+    /* Header：頁頂透明；捲動後白底＋縮小上下 padding */
+    #main-header {
+        @apply bg-transparent;
+        transition:
+            background-color 0.3s ease,
+            backdrop-filter 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+
+    #main-header #main-nav {
+        @apply py-6;
+        transition: padding 0.3s ease;
+    }
+
+    #main-header.is-scrolled {
+        @apply bg-white/80 backdrop-blur-[20px];
+        box-shadow: 0 1px 0 0 theme('colors.gray1 / 80%');
+    }
+
+    #main-header.is-scrolled #main-nav {
+        @apply py-3;
+    }
+
+    /* 捲動後整條已有白底：拿掉 pill／按鈕玻璃層，避免雙層白 */
+    #main-header.is-scrolled .nav-pill {
+        @apply bg-transparent backdrop-blur-none;
+        box-shadow: none;
+    }
+
+    #main-header.is-scrolled .nav-home-btn,
+    #main-header.is-scrolled .nav-lang,
+    #main-header.is-scrolled #mobile-menu-btn {
+        @apply bg-transparent;
+    }
+
+    #main-header.is-scrolled .nav-home-btn:hover,
+    #main-header.is-scrolled .nav-lang:hover {
+        @apply bg-bg;
+    }
+
     /* Nav pill：玻璃底 + 柔和陰影（對齊站上其他 glass 卡） */
     .nav-pill {
         box-shadow: 0 0 32px 0 theme('colors.gray5 / 10%');
+        transition:
+            background-color 0.3s ease,
+            backdrop-filter 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+
+    .nav-home-btn,
+    .nav-lang,
+    #mobile-menu-btn {
+        transition:
+            background-color 0.3s ease,
+            color 0.3s ease;
     }
 
     /* Nav：TLC 式滑動 pill（main2/40% 底）；當前頁文字不換色，維持 gray5 */
@@ -1637,7 +1709,7 @@
         top: 50%;
         left: 0;
         z-index: 0;
-        height: 2.5rem; /* h-10，對齊選單列高 */
+        height: 44px; /* 對齊 home／語系／型錄 */
         width: 0;
         border-radius: 9999px;
         background-color: theme('colors.main2 / 40%');

@@ -119,6 +119,10 @@ description: 關於我們
                         </dd>
                     </div>
                     <div class="w-full py-4 md:py-5 border-b border-gray1 flex flex-row items-start gap-4">
+                        <dt class="w-20 sm:w-40 shrink-0 text-cb2 text-gray3">傳真</dt>
+                        <dd class="flex-1 min-w-0 text-cb2 text-gray5">03-3235997</dd>
+                    </div>
+                    <div class="w-full py-4 md:py-5 border-b border-gray1 flex flex-row items-start gap-4">
                         <dt class="w-20 sm:w-40 shrink-0 text-cb2 text-gray3">Email</dt>
                         <dd class="flex-1 min-w-0 text-cb2 text-gray3">sylvia@windone-tech.com</dd>
                     </div>

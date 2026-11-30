@@ -17,6 +17,7 @@ description: 隱私權聲明
         $company = $contactPage['companyName'] ?? ($page->siteName ?? '');
         $email = $contactInfo['email'] ?? '';
         $phone = $contactInfo['tel'] ?? '';
+        $fax = $contactInfo['fax'] ?? '';
         $address = $contactInfo['address'] ?? '';
     @endphp
 
@@ -133,6 +134,9 @@ description: 隱私權聲明
                         @endif
                         @if ($phone !== '')
                             <li>電話：{{ $phone }}</li>
+                        @endif
+                        @if ($fax !== '')
+                            <li>傳真：{{ $fax }}</li>
                         @endif
                     </ul>
                 </section>

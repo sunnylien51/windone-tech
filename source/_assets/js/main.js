@@ -64,6 +64,24 @@ if (backToTopBtn) {
     });
 }
 
+/* ---------- Header：捲動後白底 ---------- */
+const mainHeader = document.getElementById('main-header');
+if (mainHeader) {
+    const HEADER_SCROLL_THRESHOLD = 24;
+
+    const updateHeaderScrolled = () => {
+        const y = window.lenis ? window.lenis.scroll : window.scrollY;
+        mainHeader.classList.toggle('is-scrolled', y > HEADER_SCROLL_THRESHOLD);
+    };
+
+    if (window.lenis) {
+        window.lenis.on('scroll', updateHeaderScrolled);
+    } else {
+        window.addEventListener('scroll', updateHeaderScrolled, { passive: true });
+    }
+    updateHeaderScrolled();
+}
+
 /* ---------- Mobile menu ---------- */
 const mobileMenuBtn = document.getElementById('mobile-menu-btn');
 const navMenu = document.getElementById('nav-menu');
@@ -744,7 +762,109 @@ if (dataPanel && dataPanelBg && !window.matchMedia('(prefers-reduced-motion: red
     updateDataParallax();
 }
 
-/* ---------- 產品內頁舞台：輕量 3D 傾斜（沿用首頁語彙，無 Swiper） ---------- */
+/* ---------- 產品內頁：多圖 gallery＋pager（樣式同 .product-pager） ---------- */
+const productGalleryEl = document.getElementById('product-gallery');
+if (productGalleryEl && typeof Swiper !== 'undefined') {
+    const galleryCurrent = document.getElementById('product-gallery-current');
+    const galleryTotal = document.getElementById('product-gallery-total');
+    const galleryDotsEl = document.getElementById('product-gallery-dots');
+    const galleryShadow = document.getElementById('product-gallery-shadow');
+    const reduceMotionGallery = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let galleryDots = [];
+
+    function pad2Gallery(n) {
+        return String(n).padStart(2, '0');
+    }
+
+    function syncGalleryShadow(swiper) {
+        if (!galleryShadow) {
+            return;
+        }
+        const activeImg = swiper.slides[swiper.activeIndex]?.querySelector('img');
+        if (activeImg?.src) {
+            galleryShadow.src = activeImg.currentSrc || activeImg.src;
+        }
+    }
+
+    function rebuildGalleryDots(swiper) {
+        if (!galleryDotsEl) {
+            return;
+        }
+
+        const total = Math.max(swiper.slides.length, 1);
+        galleryDotsEl.replaceChildren();
+        galleryDots = [];
+
+        for (let i = 0; i < total; i++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pager-dot' + (i === swiper.activeIndex ? ' is-active' : '');
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-label', `第 ${i + 1} 張，共 ${total} 張`);
+            btn.setAttribute('aria-selected', i === swiper.activeIndex ? 'true' : 'false');
+
+            const pill = document.createElement('span');
+            pill.className = 'pager-dot-pill';
+            pill.setAttribute('aria-hidden', 'true');
+            btn.appendChild(pill);
+
+            btn.addEventListener('click', () => {
+                swiper.slideTo(i);
+            });
+
+            galleryDotsEl.appendChild(btn);
+            galleryDots.push(btn);
+        }
+    }
+
+    function syncGalleryPager(swiper) {
+        const total = Math.max(swiper.slides.length, 1);
+        const index = Math.min(Math.max(swiper.activeIndex, 0), total - 1);
+
+        if (galleryCurrent) {
+            galleryCurrent.textContent = pad2Gallery(index + 1);
+        }
+        if (galleryTotal) {
+            galleryTotal.textContent = pad2Gallery(total);
+        }
+
+        if (galleryDots.length !== total) {
+            rebuildGalleryDots(swiper);
+            return;
+        }
+
+        galleryDots.forEach((dot, i) => {
+            const active = i === index;
+            dot.classList.toggle('is-active', active);
+            dot.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+    }
+
+    const productGallerySwiper = new Swiper(productGalleryEl, {
+        slidesPerView: 1,
+        spaceBetween: 0,
+        speed: reduceMotionGallery ? 0 : 500,
+        watchOverflow: true,
+        mousewheel: swiperTrackpadWheel,
+        on: {
+            init(swiper) {
+                syncGalleryPager(swiper);
+                syncGalleryShadow(swiper);
+            },
+            slideChange(swiper) {
+                syncGalleryPager(swiper);
+                syncGalleryShadow(swiper);
+            },
+        },
+    });
+
+    // 單圖時不需互動；多圖才顯示 pager（HTML 已條件輸出）
+    if (productGallerySwiper.slides.length <= 1) {
+        productGallerySwiper.disable();
+    }
+}
+
+/* ---------- 產品內頁舞台：輕量 3D 傾斜（沿用首頁語彙） ---------- */
 const productStage = document.getElementById('product-stage');
 if (productStage) {
     const canHoverStage = window.matchMedia('(hover: hover) and (pointer: fine)').matches;

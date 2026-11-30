@@ -17,6 +17,7 @@ description: 服務條款
         $company = $contactPage['companyName'] ?? ($page->siteName ?? '');
         $email = $contactInfo['email'] ?? '';
         $phone = $contactInfo['tel'] ?? '';
+        $fax = $contactInfo['fax'] ?? '';
         $address = $contactInfo['address'] ?? '';
     @endphp
 
@@ -131,6 +132,9 @@ description: 服務條款
                         @endif
                         @if ($phone !== '')
                             <li>電話：{{ $phone }}</li>
+                        @endif
+                        @if ($fax !== '')
+                            <li>傳真：{{ $fax }}</li>
                         @endif
                     </ul>
                 </section>

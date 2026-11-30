@@ -61,6 +61,9 @@
                                     class="footer-link"
                                 >電話｜{{ $contactInfo['tel'] }}</a>
                             @endif
+                            @if (!empty($contactInfo['fax']))
+                                <p class="text-cb2 text-gray3">傳真｜{{ $contactInfo['fax'] }}</p>
+                            @endif
                             @if (!empty($contactInfo['email']))
                                 <a href="mailto:{{ $contactInfo['email'] }}" class="footer-link">Email｜{{ $contactInfo['email'] }}</a>
                             @endif
