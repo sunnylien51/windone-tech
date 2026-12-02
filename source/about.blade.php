@@ -26,8 +26,9 @@ description: 關於我們
 
     <div class="layout-grid flex-col pt-14 md:pt-16 lg:pt-20 pb-20 md:pb-24 lg:pb-28">
         {{-- ----------------------------------------------------------------------
-             ★ SECTION · About intro - 關於我們引言
+             ★ HTML 範本 START · 關於我們
              ---------------------------------------------------------------------- --}}
+       
         <section
             class="w-full flex flex-col items-start gap-10 md:gap-12 lg:gap-16"
             aria-label="關於我們引言"
@@ -44,9 +45,7 @@ description: 關於我們
             </div>
         </section>
 
-        {{-- ----------------------------------------------------------------------
-             ★ SECTION · About values - 企業理念
-             ---------------------------------------------------------------------- --}}
+    
         <section
             class="w-full pt-14 md:pt-16 lg:pt-20 pb-20 md:pb-24 lg:pb-28 flex flex-col items-start gap-10 md:gap-12 lg:gap-14"
             aria-label="企業理念"
@@ -74,10 +73,7 @@ description: 關於我們
                 </article>
             </div>
         </section>
-
-        {{-- ----------------------------------------------------------------------
-             ★ SECTION · About profile - 公司簡介
-             ---------------------------------------------------------------------- --}}
+、
         <section
             class="w-full p-6 pb-10 md:p-10 lg:p-16 bg-white rounded-[40px] flex flex-col lg:flex-row items-stretch lg:items-center gap-10 md:gap-14 lg:gap-20"
             aria-label="公司簡介"
@@ -133,5 +129,8 @@ description: 關於我們
                 </dl>
             </div>
         </section>
+        {{-- ----------------------------------------------------------------------
+             ★ HTML 範本 END · 關於我們
+             ---------------------------------------------------------------------- --}}
     </div>
 @endsection
