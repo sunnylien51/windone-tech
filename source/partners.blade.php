@@ -77,7 +77,7 @@ description: 合作夥伴
             </section>
 
             {{-- 分隔線（外層框架）：間距由 layout-grid 的 gap 提供 --}}
-            <div class="w-full h-px bg-gray2/70" aria-hidden="true"></div>
+            <div class="relative w-full h-px bg-gray2/50" aria-hidden="true"></div>
 
             {{-- ----------------------------------------------------------------------
                  ★ HTML 範本 START · 合作據點分布

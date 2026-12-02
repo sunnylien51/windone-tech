@@ -30,7 +30,7 @@
         </a>
 
         {{-- Desktop：選單 pill（型錄下載在最右，有檔才顯示） --}}
-        <div class="nav-pill hidden lg:flex items-center gap-2 p-2 bg-white/65 rounded-full backdrop-blur-lg">
+        <div class="nav-pill relative isolate hidden lg:flex items-center gap-2 p-2 rounded-full">
             <a
                 href="/"
                 class="nav-home-btn size-[44px] shrink-0 bg-white/70 rounded-full outline-inset outline-gray1 flex justify-center items-center text-gray5 transition-colors hover:bg-white"
@@ -72,7 +72,7 @@
                 </button>
                 <ul
                     id="lang-menu"
-                    class="lang-menu absolute left-1/2 top-[calc(100%+0.75rem)] z-50 w-full flex-col gap-1 overflow-hidden rounded-[20px] bg-white/70 backdrop-blur-lg p-1.5 shadow-[0_8px_24px_theme(colors.gray5/5%)]"
+                    class="lang-menu absolute left-1/2 top-[calc(100%+0.75rem)] z-50 w-full flex-col gap-1 overflow-hidden rounded-[20px] bg-white/80 backdrop-blur-[20px] p-1.5 shadow-[0_8px_24px_theme(colors.gray5/5%)]"
                     role="listbox"
                     aria-label="語言"
                 >

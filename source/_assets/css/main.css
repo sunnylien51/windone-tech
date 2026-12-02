@@ -1670,6 +1670,12 @@
         box-shadow: none;
     }
 
+    #main-header.is-scrolled .nav-pill::before {
+        background-color: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
     #main-header.is-scrolled .nav-home-btn,
     #main-header.is-scrolled .nav-lang,
     #main-header.is-scrolled #mobile-menu-btn {
@@ -1681,13 +1687,26 @@
         @apply bg-bg;
     }
 
-    /* Nav pill：玻璃底 + 柔和陰影（對齊站上其他 glass 卡） */
+    /* Nav pill：玻璃底 + 柔和陰影（對齊站上其他 glass 卡）
+       玻璃層放在 ::before，不掛在 pill 本身：pill 若有 backdrop-filter 會成為 backdrop root，
+       導致語系下拉選單（pill 的子元素）的 backdrop-filter 看不到頁面而失效。 */
     .nav-pill {
         box-shadow: 0 0 32px 0 theme('colors.gray5 / 10%');
+        transition: box-shadow 0.3s ease;
+    }
+
+    .nav-pill::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background-color: theme('colors.white / 65%');
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
         transition:
             background-color 0.3s ease,
-            backdrop-filter 0.3s ease,
-            box-shadow 0.3s ease;
+            backdrop-filter 0.3s ease;
     }
 
     .nav-home-btn,
