@@ -85,8 +85,6 @@ if (mainHeader) {
 /* ---------- Mobile menu ---------- */
 const mobileMenuBtn = document.getElementById('mobile-menu-btn');
 const navMenu = document.getElementById('nav-menu');
-const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
-
 function setMobileMenuIcon(name) {
     if (!mobileMenuBtn) {
         return;
@@ -129,11 +127,11 @@ function closeMobileMenu() {
     }
 
     navMenu.classList.add('translate-x-full', 'opacity-0');
-    if (mobileMenuOverlay) {
-        mobileMenuOverlay.classList.add('hidden');
-    }
     setMobileMenuIcon('menu');
     unlockPageScroll();
+    if (mainHeader) {
+        mainHeader.classList.remove('menu-open');
+    }
 }
 
 function openMobileMenu() {
@@ -142,11 +140,11 @@ function openMobileMenu() {
     }
 
     navMenu.classList.remove('translate-x-full', 'opacity-0');
-    if (mobileMenuOverlay) {
-        mobileMenuOverlay.classList.remove('hidden');
-    }
     setMobileMenuIcon('x');
     lockPageScroll();
+    if (mainHeader) {
+        mainHeader.classList.add('menu-open');
+    }
 }
 
 function toggleMobileMenu() {
@@ -160,9 +158,6 @@ function toggleMobileMenu() {
 
 if (mobileMenuBtn && navMenu) {
     mobileMenuBtn.addEventListener('click', toggleMobileMenu);
-    if (mobileMenuOverlay) {
-        mobileMenuOverlay.addEventListener('click', closeMobileMenu);
-    }
 }
 
 window.addEventListener('resize', () => {
@@ -684,6 +679,11 @@ if (productSwiperEl && typeof Swiper !== 'undefined') {
             1200: {
                 // 對齊稿：桌機 4 卡；6 張 → snap 約 3 頁（01 / 03）
                 slidesPerView: 4,
+                spaceBetween: 24,
+            },
+            1680: {
+                // 更寬螢幕 5 卡：內容寬 1536 = 5 × 288 + 4 × 24，正好等於卡片圖寬
+                slidesPerView: 4.5,
                 spaceBetween: 24,
             },
         },

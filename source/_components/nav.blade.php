@@ -23,8 +23,8 @@
      ★ SECTION · Nav - 主選單
      ---------------------------------------------------------------------- --}}
 <header id="main-header" class="w-full fixed top-0 left-0 z-[100]">
-    {{-- 不用 layout-grid；手機左右 24px，平板／桌機 48px --}}
-    <nav id="main-nav" class="flex w-full px-6 md:px-12 justify-between items-center relative" aria-label="主選單">
+    {{-- 滿版左右邊距用 section-gutter（不限制 max-width） --}}
+    <nav id="main-nav" class="section-gutter justify-between items-center relative" aria-label="主選單">
         <a href="/" class="relative z-50 shrink-0 flex items-center">
             <img src="/images/logo.svg" alt="{{ $page->siteName }}" class="h-8 md:h-9 w-auto">
         </a>
@@ -177,6 +177,5 @@
             </div>
         </div>
 
-        <div id="mobile-menu-overlay" class="fixed inset-0 bg-gray5/40 hidden z-30 lg:hidden"></div>
     </nav>
 </header>

@@ -46,10 +46,10 @@
     tabindex="0"
     data-hero-pause-on-hover="false"
 >
-    <div class="layout-grid h-full flex-col pt-32 lg:pt-[160px] pb-12 md:pb-14 lg:pb-16 overflow-visible">
+    <div class="section-gutter h-full flex-col pt-32 lg:pt-[160px] pb-12 md:pb-14 lg:pb-16 overflow-visible">
         {{-- 上：品牌字 + 產品圖（吃掉剩餘高度） --}}
         <div class="hero-stage relative w-full flex-1 min-h-0 overflow-visible">
-            {{-- 背景英文：寬度 = 版面內容寬（layout-grid），白色漸層；textLength 讓字距自動撐滿 --}}
+            {{-- 背景英文：寬度 = 版面內容寬（section-gutter），白色漸層；textLength 讓字距自動撐滿 --}}
             <div class="hero-brand pointer-events-none select-none" aria-hidden="true">
                 <svg viewBox="0 0 1000 180" class="block w-full h-auto" preserveAspectRatio="xMidYMid meet" role="presentation">
                     <defs>
@@ -209,7 +209,7 @@
     class="relative w-full pt-10 md:pt-12 lg:pt-14 pb-16 md:pb-20 lg:pb-24"
     aria-label="產品介紹"
 >
-    <div class="layout-grid flex-col gap-8 md:gap-10 lg:gap-12">
+    <div class="section-gutter flex-col gap-8 md:gap-10 lg:gap-12">
         <div id="product-swiper" class="swiper product-swiper w-full">
             <div class="swiper-wrapper">
                 @foreach ($productCards as $card)
@@ -268,7 +268,7 @@
     class="relative w-full py-16 md:py-20 lg:py-24"
     aria-label="企業理念"
 >
-    <div class="layout-grid flex-col gap-8">
+    <div class="section-gutter flex-col gap-8">
         <div class="values-stack">
             @foreach ($valueCards as $card)
                 @php $valueNum = str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT); @endphp
@@ -423,7 +423,7 @@
          ---------------------------------------------------------------------- --}}
     <div
         id="home-partners"
-        class="w-full px-6 md:px-12 lg:px-20 pt-16 md:pt-20 pb-24 md:pb-32 lg:pb-40 flex flex-col items-start gap-8 md:gap-10"
+        class="section-gutter pt-16 md:pt-20 pb-24 md:pb-32 lg:pb-40 flex-col items-start gap-8 md:gap-10"
     >
         <div class="w-full flex flex-col items-start gap-4">
             <span class="accent-bar" aria-hidden="true"></span>

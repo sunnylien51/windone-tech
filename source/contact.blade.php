@@ -176,4 +176,42 @@ description: 聯絡我們
             </section>
         @endif
     </div>
+
+    {{-- ----------------------------------------------------------------------
+         ★ POPUP · 線上諮詢送出成功（樣式先行：尚未接任何觸發邏輯，預設隱藏）
+         ---------------------------------------------------------------------- --}}
+    <div
+        id="contact-success-popup"
+        class="popup-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contact-success-title"
+        hidden
+    >
+        <div class="popup-panel">
+            <div class="absolute top-5 right-5 md:top-6 md:right-6">
+                <button type="button" class="btn-icon-solid" aria-label="關閉">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <span class="popup-icon" aria-hidden="true">
+                <i data-lucide="check"></i>
+            </span>
+
+            <div class="w-full flex flex-col items-start gap-3">
+                <h2 id="contact-success-title" class="text-ch4 text-gray5">訊息已送出</h2>
+                <span class="accent-bar" aria-hidden="true"></span>
+            </div>
+
+            <p class="text-cb2 text-gray3">感謝您的來信，我們已收到資料，將盡快與您聯繫。</p>
+
+            <button type="button" class="btn-dark">
+                <span class="btn-dark-icon" aria-hidden="true">
+                    <i data-lucide="arrow-right"></i>
+                </span>
+                <span class="text-eb2 text-white">CLOSE</span>
+            </button>
+        </div>
+    </div>
 @endsection

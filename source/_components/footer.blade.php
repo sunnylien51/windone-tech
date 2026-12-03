@@ -8,7 +8,7 @@
      ★ SECTION · Footer - 頁尾
      ---------------------------------------------------------------------- --}}
 <footer class="site-footer w-full mt-auto">
-    <div class="relative px-6 md:px-12 lg:px-20 pt-10 md:pt-20 pb-8 flex flex-col items-center gap-8">
+    <div class="section-gutter relative pt-10 md:pt-20 pb-8 flex-col items-center gap-8">
         {{-- 主卡片：聯絡 CTA + ACCESS／MENU --}}
         <div class="w-full p-3 md:p-5 bg-white/80 rounded-[24px] md:rounded-[36px] shadow-[0px_0px_26px_0px_rgba(0,0,0,0.05)] flex flex-col lg:flex-row justify-start items-stretch gap-8 lg:gap-24 overflow-hidden">
             {{-- Get in Touch --}}

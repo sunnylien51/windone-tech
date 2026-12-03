@@ -126,6 +126,64 @@
         @apply outline outline-1 outline-offset-[-1px];
     }
 
+    /* ================= POPUP（整站共用彈跳視窗）=================
+       popup-overlay  全螢幕遮罩；有 hidden 屬性時不顯示
+       popup-panel    玻璃卡：半透白 + blur + 柔和陰影（對齊 nav pill）
+       popup-icon     頂部圓形圖示 */
+    .popup-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 110;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background-color: theme('colors.gray5 / 25%');
+    }
+
+    .popup-overlay:not([hidden]) {
+        display: flex;
+    }
+
+    .popup-panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+        width: 100%;
+        max-width: 28rem;
+        padding: 2.5rem 2rem 2rem;
+        border-radius: 2rem;
+        background-color: theme('colors.white / 80%');
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 32px 0 theme('colors.gray5 / 10%');
+    }
+
+    @screen md {
+        .popup-panel {
+            padding: 3rem 3rem 2.5rem;
+            border-radius: 40px;
+        }
+    }
+
+    .popup-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 4rem;
+        height: 4rem;
+        border-radius: 9999px;
+        background-color: theme('colors.main2 / 30%');
+        color: theme('colors.main1');
+    }
+
+    .popup-icon [data-lucide] {
+        width: 1.75rem;
+        height: 1.75rem;
+        stroke-width: 2;
+    }
+
     /* ================= FORMS（整站共用）=================
        form-field   label＋欄位直排
        form-control input／select／textarea；gray1 內框，focus 變 main2 */
@@ -671,21 +729,21 @@
         align-items: center;
         justify-content: center;
         width: 100%;
-        max-width: 10rem;
-        height: 3rem;
+        max-width: 12rem;
+        height: 3.75rem;
     }
 
     @screen md {
         .partner-grid-logo {
-            max-width: 11rem;
-            height: 3.5rem;
+            max-width: 13.5rem;
+            height: 4.5rem;
         }
     }
 
     @screen lg {
         .partner-grid-logo {
-            max-width: 12.5rem;
-            height: 4rem;
+            max-width: 15rem;
+            height: 5rem;
         }
     }
 
@@ -1660,6 +1718,12 @@
         box-shadow: 0 1px 0 0 theme('colors.gray1 / 80%');
     }
 
+    /* 手機選單開啟時：header 不當 backdrop root，讓選單（子元素）的模糊能看到頁面 */
+    #main-header.menu-open {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
     #main-header.is-scrolled #main-nav {
         @apply py-3;
     }
@@ -1827,9 +1891,27 @@
 
         /* 1200px 以上 桌機 */
         @screen lg {
-            padding-left: 4.5rem;
-            padding-right: 4.5rem;
+            padding-left: 5rem;
+            padding-right: 5rem;
             max-width: 1440px;
+        }
+    }
+
+    /* 滿版區塊的左右邊距（同 layout-grid 的 padding，但不限制 max-width） */
+    .section-gutter {
+        display: flex;
+        width: 100%;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+
+        @screen md {
+            padding-left: 3rem;
+            padding-right: 3rem;
+        }
+
+        @screen lg {
+            padding-left: 5rem;
+            padding-right: 5rem;
         }
     }
 
