@@ -55,7 +55,7 @@
         aria-label="{{ $title }}"
     >
         <img
-            class="product-stage-bg"
+            class="page-banner-bg"
             src="/images/bg_banner.webp"
             alt=""
             width="1920"

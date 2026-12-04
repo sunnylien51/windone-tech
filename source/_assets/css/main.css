@@ -1184,23 +1184,17 @@
         user-select: none;
     }
 
-    .product-stage-bg {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center top;
-        pointer-events: none;
-        user-select: none;
-    }
-
     .product-stage-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        /* minmax(0, 1fr)：避免 Swiper（slide 100% 寬）把單欄撐成無限寬，導致文字不折行 */
+        grid-template-columns: minmax(0, 1fr);
         align-items: start;
         gap: 4rem;
+    }
+
+    .product-stage-copy,
+    .product-stage-visual {
+        min-width: 0;
     }
 
     @screen lg {
