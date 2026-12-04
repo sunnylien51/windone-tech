@@ -398,12 +398,12 @@
             </a>
         </div>
 
-        <div class="about-media w-full flex-1 mt-10 lg:mt-0 lg:h-[660px] pl-6 md:pl-12 lg:pl-0">
+        <div class="about-media w-full flex-1 mt-10 lg:mt-0 lg:h-[660px] px-6 md:pl-12 md:pr-0 lg:px-0">
             <div class="relative w-full h-full">
                 <img
                     src="{{ $aboutPanel['image'] ?? '/images/about_index.jpg' }}"
                     alt=""
-                    class="w-full h-64 md:h-96 lg:h-full object-cover rounded-tl-[40px] rounded-bl-[40px]"
+                    class="w-full h-64 md:h-96 lg:h-full object-cover rounded-[28px] md:rounded-none md:rounded-tl-[40px] md:rounded-bl-[40px]"
                     width="722"
                     height="660"
                     loading="lazy"

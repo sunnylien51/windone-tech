@@ -636,6 +636,12 @@ return [
                 if ($slug === '') {
                     continue;
                 }
+                // 封面＝多圖第一張（排序第一張預設為封面）；未填多圖則沿用 image
+                $gallery = is_array($item['images'] ?? null) ? $item['images'] : [];
+                $cover = isset($gallery[0]) ? trim((string) $gallery[0]) : '';
+                if ($cover !== '') {
+                    $item['image'] = $cover;
+                }
                 $items[] = array_merge($item, [
                     'categorySlug' => $categorySlug,
                     'categoryTitle' => $categoryTitle,
