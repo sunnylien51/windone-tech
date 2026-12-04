@@ -672,7 +672,12 @@ if (productSwiperEl && typeof Swiper !== 'undefined') {
         watchOverflow: true,
         mousewheel: swiperTrackpadWheel,
         breakpoints: {
-            800: {
+            500: {
+                slidesPerView: 2.15,
+                spaceBetween: 20,
+            },
+            
+            880: {
                 slidesPerView: 3.25,
                 spaceBetween: 20,
             },
@@ -708,7 +713,7 @@ if (partnerSwiperEl && typeof Swiper !== 'undefined') {
     const reduceMotionPartners = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     new Swiper(partnerSwiperEl, {
-        slidesPerView: 1.75,
+        slidesPerView: 2.25,
         spaceBetween: 0,
         speed: reduceMotionPartners ? 0 : 500,
         grabCursor: true,

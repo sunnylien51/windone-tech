@@ -699,7 +699,7 @@
         justify-content: center;
         width: 100%;
         min-height: 7rem;
-        padding: 0.25rem; /* 手機：內距縮小，讓 logo 更大 */
+        padding: 0.5rem; /* 手機：內距縮小，讓 logo 更大 */
         border-radius: 20px;
         background-color: theme('colors.white / 60%');
         -webkit-backdrop-filter: blur(20px);
@@ -737,13 +737,13 @@
         align-items: center;
         justify-content: center;
         width: 100%;
-        max-width: 12rem;
+        max-width: 10rem;
         height: 4.5rem;
     }
 
     @screen md {
         .partner-grid-logo {
-            max-width: 13.5rem;
+            max-width: 12rem;
             height: 4.5rem;
         }
     }
@@ -951,7 +951,7 @@
     /* 產品卡：整卡可點；滑過時上移 30px、光暈擴大 */
     .product-card {
         @apply flex flex-col items-center overflow-hidden bg-white/80 text-inherit no-underline;
-        border-radius: 900px;
+        border-radius: 270px;
         box-shadow: 10px 20px 50px 0 rgba(0, 0, 0, 0.03);
         transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
         will-change: transform;
