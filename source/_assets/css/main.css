@@ -656,6 +656,8 @@
         object-position: center;
         pointer-events: none;
         -webkit-user-drag: none;
+        /* 手機：圖檔四周留白多，放大 1.25 倍（.partner-logo overflow 會裁掉透明邊） */
+        transform: scale(1.25);
         filter: grayscale(100%);
         opacity: 0.6;
         transition:
@@ -666,6 +668,12 @@
     .partner-logo:hover img {
         filter: grayscale(0%);
         opacity: 1;
+    }
+
+    @screen md {
+        .partner-logo img {
+            transform: none;
+        }
     }
 
     /* 合作夥伴內頁：logo 牆（無邊框、2px 間距；色塊半透明 → hover 100%） */
@@ -691,7 +699,7 @@
         justify-content: center;
         width: 100%;
         min-height: 7rem;
-        padding: 1.5rem 1.25rem;
+        padding: 0.25rem; /* 手機：內距縮小，讓 logo 更大 */
         border-radius: 20px;
         background-color: theme('colors.white / 60%');
         -webkit-backdrop-filter: blur(20px);
@@ -730,7 +738,7 @@
         justify-content: center;
         width: 100%;
         max-width: 12rem;
-        height: 3.75rem;
+        height: 4.5rem;
     }
 
     @screen md {
@@ -752,11 +760,20 @@
         height: 100%;
         object-fit: contain;
         object-position: center;
+        pointer-events: none;
+        /* 手機：logo 圖檔本身四周留白多，放大 1.25 倍讓圖樣看起來更大（透明留白溢出不影響） */
+        transform: scale(1.25);
         filter: grayscale(100%);
         opacity: 0.65;
         transition:
             filter 0.3s ease,
             opacity 0.3s ease;
+    }
+
+    @screen md {
+        .partner-grid-logo img {
+            transform: none;
+        }
     }
 
     .partner-grid-item:hover .partner-grid-logo img {

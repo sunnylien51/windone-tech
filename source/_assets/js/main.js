@@ -708,7 +708,7 @@ if (partnerSwiperEl && typeof Swiper !== 'undefined') {
     const reduceMotionPartners = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     new Swiper(partnerSwiperEl, {
-        slidesPerView: 2.25,
+        slidesPerView: 1.75,
         spaceBetween: 0,
         speed: reduceMotionPartners ? 0 : 500,
         grabCursor: true,
