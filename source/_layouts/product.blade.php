@@ -121,7 +121,7 @@
                         <span class="btn-dark-icon" aria-hidden="true">
                             <i data-lucide="arrow-right"></i>
                         </span>
-                        <span class="text-cb2 text-white">返回產品列表</span>
+                        <span class="text-eb2 text-white">Back to list</span>
                     </a>
                 </div>
 
