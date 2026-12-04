@@ -1,22 +1,14 @@
 // 與 tailwind.config.js 的 screens.lg 一致
 const LG_BREAKPOINT = 1200;
 
-document.addEventListener('DOMContentLoaded', function () {
-    if (typeof AOS !== 'undefined') {
-        AOS.init({
-            duration: 800,
-            once: true,
-        });
-    }
-
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-    }
-
-    if (typeof Fancybox !== 'undefined') {
-        Fancybox.bind('[data-fancybox]', {});
-    }
-});
+/* Mac 觸控板左右滑：Swiper mousewheel + 只吃橫向（縱向仍交給頁面／Lenis） */
+const swiperTrackpadWheel = {
+    enabled: true,
+    forceToAxis: true,
+    sensitivity: 1,
+    thresholdDelta: 8,
+    releaseOnEdges: true,
+};
 
 // Lenis 1.x：用 autoRaf；開選單時 stop()，關選單時 start()
 if (typeof Lenis !== 'undefined') {
@@ -30,6 +22,37 @@ if (typeof Lenis !== 'undefined') {
     window.lenis = lenis;
 }
 
+function initPageEnhancements() {
+    if (typeof AOS !== 'undefined') {
+        // offset:0 → 首屏標題／副標進頁就觸發，不用先滾一下
+        // Vite module 可能晚於 DOMContentLoaded，故用 readyState 雙路徑
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 0,
+        });
+
+        // 下一幀＋完整 load：確保首屏已在視窗內的元素立刻加上 aos-animate
+        const refreshAos = () => AOS.refresh();
+        requestAnimationFrame(refreshAos);
+        window.addEventListener('load', refreshAos, { once: true });
+    }
+
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    if (typeof Fancybox !== 'undefined') {
+        Fancybox.bind('[data-fancybox]', {});
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPageEnhancements);
+} else {
+    initPageEnhancements();
+}
+
 const backToTopBtn = document.getElementById('back-to-top');
 if (backToTopBtn) {
     backToTopBtn.addEventListener('click', function () {
@@ -41,26 +64,45 @@ if (backToTopBtn) {
     });
 }
 
+/* ---------- Header：捲動後白底 ---------- */
+const mainHeader = document.getElementById('main-header');
+if (mainHeader) {
+    const HEADER_SCROLL_THRESHOLD = 24;
+
+    const updateHeaderScrolled = () => {
+        const y = window.lenis ? window.lenis.scroll : window.scrollY;
+        mainHeader.classList.toggle('is-scrolled', y > HEADER_SCROLL_THRESHOLD);
+    };
+
+    if (window.lenis) {
+        window.lenis.on('scroll', updateHeaderScrolled);
+    } else {
+        window.addEventListener('scroll', updateHeaderScrolled, { passive: true });
+    }
+    updateHeaderScrolled();
+}
+
 /* ---------- Mobile menu ---------- */
 const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-const mobileMenuIcon = document.getElementById('mobile-menu-icon');
 const navMenu = document.getElementById('nav-menu');
-const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
-
 function setMobileMenuIcon(name) {
-    if (!mobileMenuIcon) {
+    if (!mobileMenuBtn) {
         return;
     }
 
-    mobileMenuIcon.setAttribute('data-lucide', name);
+    // Lucide 會把 <i> 換成 <svg>，舊節點會失效；每次在按鈕內重建再 createIcons
+    const icon = document.createElement('i');
+    icon.id = 'mobile-menu-icon';
+    icon.className = 'w-5 h-5';
+    icon.setAttribute('data-lucide', name);
+    mobileMenuBtn.replaceChildren(icon);
+
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
     }
 
-    if (mobileMenuBtn) {
-        mobileMenuBtn.setAttribute('aria-expanded', name === 'x' ? 'true' : 'false');
-        mobileMenuBtn.setAttribute('aria-label', name === 'x' ? '關閉選單' : '開啟選單');
-    }
+    mobileMenuBtn.setAttribute('aria-expanded', name === 'x' ? 'true' : 'false');
+    mobileMenuBtn.setAttribute('aria-label', name === 'x' ? '關閉選單' : '開啟選單');
 }
 
 function lockPageScroll() {
@@ -84,12 +126,12 @@ function closeMobileMenu() {
         return;
     }
 
-    navMenu.classList.add('translate-x-full');
-    if (mobileMenuOverlay) {
-        mobileMenuOverlay.classList.add('hidden');
-    }
+    navMenu.classList.add('translate-x-full', 'opacity-0');
     setMobileMenuIcon('menu');
     unlockPageScroll();
+    if (mainHeader) {
+        mainHeader.classList.remove('menu-open');
+    }
 }
 
 function openMobileMenu() {
@@ -97,12 +139,12 @@ function openMobileMenu() {
         return;
     }
 
-    navMenu.classList.remove('translate-x-full');
-    if (mobileMenuOverlay) {
-        mobileMenuOverlay.classList.remove('hidden');
-    }
+    navMenu.classList.remove('translate-x-full', 'opacity-0');
     setMobileMenuIcon('x');
     lockPageScroll();
+    if (mainHeader) {
+        mainHeader.classList.add('menu-open');
+    }
 }
 
 function toggleMobileMenu() {
@@ -116,9 +158,6 @@ function toggleMobileMenu() {
 
 if (mobileMenuBtn && navMenu) {
     mobileMenuBtn.addEventListener('click', toggleMobileMenu);
-    if (mobileMenuOverlay) {
-        mobileMenuOverlay.addEventListener('click', closeMobileMenu);
-    }
 }
 
 window.addEventListener('resize', () => {
@@ -149,7 +188,7 @@ function moveNavTrackerTo(el) {
     navTrackList.classList.add('is-tracking');
 }
 
-// 對齊 TLC：非 hover 時收起 tracker；目前頁面僅用文字色標示 active
+// 對齊 TLC：非 hover 時收起 tracker
 function hideNavTracker() {
     if (!navTrackList || !navTracker) {
         return;
@@ -209,6 +248,29 @@ if (langBtn && langMenu) {
     });
 }
 
+function applyNavLang(lang) {
+    document.querySelectorAll('[data-i18n-nav]').forEach((el) => {
+        let labels = {};
+        try {
+            labels = JSON.parse(el.getAttribute('data-labels') || '{}');
+        } catch (e) {
+            return;
+        }
+        const text = labels[lang];
+        if (text) {
+            el.textContent = text;
+        }
+    });
+}
+
+/** 切語系時更新 html lang，讓 :lang(...) 字型變數生效（示意） */
+function applyDocumentLang(lang) {
+    if (!lang) {
+        return;
+    }
+    document.documentElement.setAttribute('lang', lang);
+}
+
 document.querySelectorAll('.lang-option').forEach((option) => {
     option.addEventListener('click', function () {
         const lang = this.getAttribute('data-lang');
@@ -221,6 +283,10 @@ document.querySelectorAll('.lang-option').forEach((option) => {
         if (langLabel && label) {
             langLabel.textContent = label;
         }
+        if (lang) {
+            applyDocumentLang(lang);
+            applyNavLang(lang);
+        }
         closeLangMenu();
     });
 });
@@ -229,7 +295,6 @@ document.querySelectorAll('.lang-option').forEach((option) => {
 const heroSwiperEl = document.getElementById('hero-swiper');
 if (heroSwiperEl && typeof Swiper !== 'undefined') {
     const heroSection = document.getElementById('home-hero');
-    const heroCopy = document.getElementById('hero-copy');
     const heroTitle = document.getElementById('hero-title');
     const heroBody = document.getElementById('hero-body');
     const heroLink = document.getElementById('hero-link');
@@ -252,7 +317,7 @@ if (heroSwiperEl && typeof Swiper !== 'undefined') {
         return Boolean(
             target?.closest?.(
                 // 左側文案／Read more／頁數：等同離開 hero，整顆關掉自訂游標、不觸發換頁
-                '.hero-footer .hero-enter, .hero-pager, a, button, input, textarea, select, label'
+                '.hero-footer, .hero-pager, a, button, input, textarea, select, label'
             )
         );
     }
@@ -286,24 +351,14 @@ if (heroSwiperEl && typeof Swiper !== 'undefined') {
         });
     }
 
-    function syncHeroCopy(swiper, animate) {
+    function syncHeroCopy(swiper) {
         const slide = swiper.slides[swiper.activeIndex];
         if (!slide) {
             return;
         }
 
         syncHeroPager(swiper);
-
-        if (!animate || reduceMotion || !heroCopy) {
-            applyHeroCopy(slide);
-            return;
-        }
-
-        heroCopy.classList.add('is-leaving');
-        window.setTimeout(() => {
-            applyHeroCopy(slide);
-            heroCopy.classList.remove('is-leaving');
-        }, 220);
+        applyHeroCopy(slide);
     }
 
     function setCursorProgress(fraction) {
@@ -330,6 +385,7 @@ if (heroSwiperEl && typeof Swiper !== 'undefined') {
         // 用 fade 讓同時只有一張可見；進出場的右進左出＋縮放淡入淡出交給 CSS 的 .hero-motion
         effect: 'fade',
         fadeEffect: { crossFade: true },
+        mousewheel: swiperTrackpadWheel,
         autoplay: reduceMotion
             ? false
             : {
@@ -339,16 +395,11 @@ if (heroSwiperEl && typeof Swiper !== 'undefined') {
               },
         on: {
             init(swiper) {
-                syncHeroCopy(swiper, false);
+                syncHeroCopy(swiper);
                 syncCursorSlideProgress(swiper);
-                if (heroSection) {
-                    requestAnimationFrame(() => {
-                        heroSection.classList.add('is-ready');
-                    });
-                }
             },
             slideChange(swiper) {
-                syncHeroCopy(swiper, true);
+                syncHeroCopy(swiper);
                 syncCursorSlideProgress(swiper);
             },
         },
@@ -619,14 +670,20 @@ if (productSwiperEl && typeof Swiper !== 'undefined') {
         spaceBetween: 16,
         speed: reduceMotionProducts ? 0 : 600,
         watchOverflow: true,
+        mousewheel: swiperTrackpadWheel,
         breakpoints: {
             800: {
-                slidesPerView: 2.4,
+                slidesPerView: 3.25,
                 spaceBetween: 20,
             },
             1200: {
                 // 對齊稿：桌機 4 卡；6 張 → snap 約 3 頁（01 / 03）
                 slidesPerView: 4,
+                spaceBetween: 24,
+            },
+            1680: {
+                // 更寬螢幕 5 卡：內容寬 1536 = 5 × 288 + 4 × 24，正好等於卡片圖寬
+                slidesPerView: 4.5,
                 spaceBetween: 24,
             },
         },
@@ -643,4 +700,285 @@ if (productSwiperEl && typeof Swiper !== 'undefined') {
             },
         },
     });
+}
+
+/* ---------- Home partners slider（全斷點單列） ---------- */
+const partnerSwiperEl = document.getElementById('partner-swiper');
+if (partnerSwiperEl && typeof Swiper !== 'undefined') {
+    const reduceMotionPartners = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    new Swiper(partnerSwiperEl, {
+        slidesPerView: 1.75,
+        spaceBetween: 0,
+        speed: reduceMotionPartners ? 0 : 500,
+        grabCursor: true,
+        simulateTouch: true,
+        allowTouchMove: true,
+        watchOverflow: true,
+        mousewheel: swiperTrackpadWheel,
+        breakpoints: {
+            768: {
+                slidesPerView: 3.5,
+            },
+            1024: {
+                slidesPerView: 4,
+            },
+            1280: {
+                slidesPerView: 6,
+            },
+        },
+    });
+}
+
+/* ---------- Data panel：底圖視差（滾得比內容慢） ---------- */
+const dataPanel = document.querySelector('.data-panel');
+const dataPanelBg = dataPanel && dataPanel.querySelector('.data-panel-bg');
+if (dataPanel && dataPanelBg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // 0～1：越小底圖動得越慢
+    const DATA_PARALLAX = 0.28;
+    // 須對齊 CSS：.data-panel-bg top -50% / height 200% → 理論可動 50%；留一點安全邊
+    const DATA_PARALLAX_MAX_RATIO = 0.45;
+
+    const updateDataParallax = () => {
+        const rect = dataPanel.getBoundingClientRect();
+        const viewH = window.innerHeight || 1;
+        if (rect.bottom < -80 || rect.top > viewH + 80) {
+            return;
+        }
+        const panelH = rect.height || 1;
+        const maxShift = panelH * DATA_PARALLAX_MAX_RATIO;
+        // 面板中心相對視窗中心的位移 × 係數；clamp 避免超出底圖層而露 gray5
+        const centerDelta = rect.top + panelH / 2 - viewH / 2;
+        const y = Math.max(-maxShift, Math.min(maxShift, centerDelta * DATA_PARALLAX));
+        dataPanelBg.style.transform = `translate3d(0, ${y}px, 0)`;
+    };
+
+    if (window.lenis) {
+        window.lenis.on('scroll', updateDataParallax);
+    } else {
+        window.addEventListener('scroll', updateDataParallax, { passive: true });
+    }
+    window.addEventListener('resize', updateDataParallax, { passive: true });
+    updateDataParallax();
+}
+
+/* ---------- 產品內頁：多圖 gallery＋pager（樣式同 .product-pager） ---------- */
+const productGalleryEl = document.getElementById('product-gallery');
+if (productGalleryEl && typeof Swiper !== 'undefined') {
+    const galleryCurrent = document.getElementById('product-gallery-current');
+    const galleryTotal = document.getElementById('product-gallery-total');
+    const galleryDotsEl = document.getElementById('product-gallery-dots');
+    const galleryShadow = document.getElementById('product-gallery-shadow');
+    const reduceMotionGallery = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let galleryDots = [];
+
+    function pad2Gallery(n) {
+        return String(n).padStart(2, '0');
+    }
+
+    function syncGalleryShadow(swiper) {
+        if (!galleryShadow) {
+            return;
+        }
+        const activeImg = swiper.slides[swiper.activeIndex]?.querySelector('img');
+        if (activeImg?.src) {
+            galleryShadow.src = activeImg.currentSrc || activeImg.src;
+        }
+    }
+
+    function rebuildGalleryDots(swiper) {
+        if (!galleryDotsEl) {
+            return;
+        }
+
+        const total = Math.max(swiper.slides.length, 1);
+        galleryDotsEl.replaceChildren();
+        galleryDots = [];
+
+        for (let i = 0; i < total; i++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pager-dot' + (i === swiper.activeIndex ? ' is-active' : '');
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-label', `第 ${i + 1} 張，共 ${total} 張`);
+            btn.setAttribute('aria-selected', i === swiper.activeIndex ? 'true' : 'false');
+
+            const pill = document.createElement('span');
+            pill.className = 'pager-dot-pill';
+            pill.setAttribute('aria-hidden', 'true');
+            btn.appendChild(pill);
+
+            btn.addEventListener('click', () => {
+                swiper.slideTo(i);
+            });
+
+            galleryDotsEl.appendChild(btn);
+            galleryDots.push(btn);
+        }
+    }
+
+    function syncGalleryPager(swiper) {
+        const total = Math.max(swiper.slides.length, 1);
+        const index = Math.min(Math.max(swiper.activeIndex, 0), total - 1);
+
+        if (galleryCurrent) {
+            galleryCurrent.textContent = pad2Gallery(index + 1);
+        }
+        if (galleryTotal) {
+            galleryTotal.textContent = pad2Gallery(total);
+        }
+
+        if (galleryDots.length !== total) {
+            rebuildGalleryDots(swiper);
+            return;
+        }
+
+        galleryDots.forEach((dot, i) => {
+            const active = i === index;
+            dot.classList.toggle('is-active', active);
+            dot.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+    }
+
+    const productGallerySwiper = new Swiper(productGalleryEl, {
+        slidesPerView: 1,
+        spaceBetween: 0,
+        speed: reduceMotionGallery ? 0 : 500,
+        watchOverflow: true,
+        mousewheel: swiperTrackpadWheel,
+        on: {
+            init(swiper) {
+                syncGalleryPager(swiper);
+                syncGalleryShadow(swiper);
+            },
+            slideChange(swiper) {
+                syncGalleryPager(swiper);
+                syncGalleryShadow(swiper);
+            },
+        },
+    });
+
+    // 單圖時不需互動；多圖才顯示 pager（HTML 已條件輸出）
+    if (productGallerySwiper.slides.length <= 1) {
+        productGallerySwiper.disable();
+    }
+}
+
+/* ---------- 產品內頁舞台：輕量 3D 傾斜（沿用首頁語彙） ---------- */
+const productStage = document.getElementById('product-stage');
+if (productStage) {
+    const canHoverStage = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reduceMotionStage = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (canHoverStage && !reduceMotionStage) {
+        const MAX_TILT = 7;
+        const EASE = 0.08;
+        const SHADOW_BASE = 28;
+        const tiltEl = productStage.querySelector('.product-stage-tilt');
+        const shadowEl = productStage.querySelector('.product-stage-shadow-tilt');
+        let targetX = 0;
+        let targetY = 0;
+        let curX = 0;
+        let curY = 0;
+        let rafId = null;
+
+        const applyTilt = (x, y) => {
+            if (tiltEl) {
+                tiltEl.style.transform = `perspective(1100px) rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`;
+            }
+            if (shadowEl) {
+                shadowEl.style.transform = `translate3d(${(SHADOW_BASE - y * 1.5).toFixed(1)}px, ${(SHADOW_BASE + x * 1.5).toFixed(1)}px, 0)`;
+            }
+        };
+
+        const tick = () => {
+            curX += (targetX - curX) * EASE;
+            curY += (targetY - curY) * EASE;
+
+            if (Math.abs(targetX - curX) > 0.01 || Math.abs(targetY - curY) > 0.01) {
+                applyTilt(curX, curY);
+                rafId = requestAnimationFrame(tick);
+            } else {
+                curX = targetX;
+                curY = targetY;
+                applyTilt(curX, curY);
+                rafId = null;
+            }
+        };
+
+        const kick = () => {
+            if (rafId === null) {
+                rafId = requestAnimationFrame(tick);
+            }
+        };
+
+        productStage.addEventListener('mousemove', (e) => {
+            const rect = productStage.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            targetY = nx * 2 * MAX_TILT;
+            targetX = -ny * 2 * MAX_TILT;
+            kick();
+        });
+
+        productStage.addEventListener('mouseleave', () => {
+            targetX = 0;
+            targetY = 0;
+            kick();
+        });
+    }
+}
+
+/* ---------- 產品介紹：分類選單橫滑提示（分類為獨立網址，不再前端篩選） ---------- */
+const productCatNav = document.getElementById('product-categories');
+if (productCatNav) {
+    const productCatWrap = productCatNav.closest('.product-cat-nav-wrap');
+
+    const updateProductCatScrollHint = () => {
+        if (!productCatWrap) {
+            return;
+        }
+        const maxScroll = productCatNav.scrollWidth - productCatNav.clientWidth;
+        const left = productCatNav.scrollLeft;
+        const canScroll = maxScroll > 2;
+        productCatWrap.classList.toggle('can-scroll-left', canScroll && left > 2);
+        productCatWrap.classList.toggle('can-scroll-right', canScroll && left < maxScroll - 2);
+    };
+
+    productCatNav.addEventListener('scroll', updateProductCatScrollHint, { passive: true });
+    window.addEventListener('resize', updateProductCatScrollHint, { passive: true });
+    updateProductCatScrollHint();
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+/* ---------- Page banner 形象圖：圓角框內視差（類似 TLC Healthcare） ---------- */
+const bannerMediaFrame = document.querySelector('.page-banner-media-frame');
+const bannerMediaParallax = bannerMediaFrame && bannerMediaFrame.querySelector('.page-banner-media-parallax');
+if (bannerMediaFrame && bannerMediaParallax && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // CSS：top -15% / height 130% → 可動約 15%；係數柔一點
+    const BANNER_PARALLAX = 0.22;
+    const BANNER_PARALLAX_MAX_RATIO = 0.14;
+
+    const updateBannerParallax = () => {
+        const rect = bannerMediaFrame.getBoundingClientRect();
+        const viewH = window.innerHeight || 1;
+        if (rect.bottom < -80 || rect.top > viewH + 80) {
+            return;
+        }
+        const frameH = rect.height || 1;
+        const maxShift = frameH * BANNER_PARALLAX_MAX_RATIO;
+        const centerDelta = rect.top + frameH / 2 - viewH / 2;
+        const y = Math.max(-maxShift, Math.min(maxShift, centerDelta * BANNER_PARALLAX));
+        bannerMediaParallax.style.transform = `translate3d(0, ${y}px, 0)`;
+    };
+
+    if (window.lenis) {
+        window.lenis.on('scroll', updateBannerParallax);
+    } else {
+        window.addEventListener('scroll', updateBannerParallax, { passive: true });
+    }
+    window.addEventListener('resize', updateBannerParallax, { passive: true });
+    updateBannerParallax();
 }
